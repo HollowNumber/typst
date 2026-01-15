@@ -97,6 +97,9 @@ pub enum Command {
     /// Evaluates a piece of Typst code, optionally in the context of a document.
     Eval(EvalCommand),
 
+    /// Counts words and characters in a document.
+    Count(CountCommand),
+
     /// Lists all discovered fonts in system and custom font paths.
     Fonts(FontsCommand),
 
@@ -216,6 +219,38 @@ pub struct EvalCommand {
     /// Only applies to JSON format.
     #[clap(long)]
     pub pretty: bool,
+
+    /// The world arguments.
+    #[clap(flatten)]
+    pub world: WorldArgs,
+
+    /// The processing arguments.
+    #[clap(flatten)]
+    pub process: ProcessArgs,
+}
+
+/// Counts words and characters in a document.
+#[derive(Debug, Clone, Parser)]
+pub struct CountCommand {
+    /// Path to input file. Use `-` to read from stdin.
+    #[clap(value_hint = ValueHint::FilePath, value_parser = input_value_parser())]
+    pub input: Input,
+
+    /// Whether to count words (default is both words and characters).
+    #[clap(long, conflicts_with = "characters")]
+    pub words: bool,
+
+    /// Whether to count characters (default is both words and characters).
+    #[clap(long, conflicts_with = "words")]
+    pub characters: bool,
+
+    /// Exclude content from imported/included files, counting only the main file.
+    #[clap(long)]
+    pub exclude_imports: bool,
+
+    /// The target to compile for.
+    #[clap(long, default_value_t)]
+    pub target: Target,
 
     /// The world arguments.
     #[clap(flatten)]
